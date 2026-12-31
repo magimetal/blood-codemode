@@ -34,6 +34,13 @@ test "Unicode regex distinguishes Script from Script_Extensions" {
     }
 }
 
+test "regex counted runs preserve boundaries and capture groups" {
+    provide { std.sys.Clock.Live } {
+        let got = eval("const s = 'a'.repeat(65); const m = /^(a{64})(a)$/.exec(s); return [/^a{65}$/.test(s), /^a{65}$/.test(s.slice(1)), m[1].length, m[2]]")
+        assert got == Message.Done { value: "[true,false,64,\"a\"]", logs: [] }
+    }
+}
+
 test "numbers are written as JavaScript writes them" {
     provide { std.sys.Clock.Live } {
         let got = eval("return [-0, -3, 1e15, 0.5, NaN, 1 / 0]")
