@@ -105,7 +105,10 @@ def main():
     manifest = block(readme, "Install")
     validate_manifest(manifest)
     if args.local:
-        validate_manifest(manifest.replace(f"caps: {CAPS} }}]", f"caps: {CAPS} }}] // caps: [.Net]"))
+        commented = manifest.replace(f"caps: {CAPS} }}]", f"caps: {CAPS} }}] // caps: [.Net]")
+        if commented == manifest:
+            raise SystemExit("Trailing-comment negative control did not change the Install manifest")
+        validate_manifest(commented)
         print("Trailing comment ignored by manifest validation", flush=True)
         require_rejection("Mismatched source-qualified grant", lambda: validate_manifest(
             manifest.replace(f'path: "{SIBLING}"', 'path: "vendor/other"')))
@@ -180,7 +183,8 @@ def main():
             missing_pin = git("rev-parse", "HEAD", cwd=incomplete).strip()
             package.write_text(manifest.replace(url, incomplete.as_uri()).replace(pin, missing_pin), encoding="utf-8")
             lock.unlink(missing_ok=True)
-            blood("pkg", "lock", expected_error="ps")
+            blood("pkg", "lock",
+                  expected_error="workspace dependency 'ps' not found in workspace.blood of fetched repository")
 
             package.write_text(manifest, encoding="utf-8")
             blood("pkg", "lock")
