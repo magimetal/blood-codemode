@@ -1,6 +1,6 @@
 # Contributing
 
-Use [Blood 0.0.27](https://github.com/anomalyco/blood/releases/tag/v0.0.27) on macOS arm64 with Git, Python 3 and the Xcode Command Line Tools. This workspace builds without the Magi checkout or any unpublished dependency. Work on a branch from `origin/main`, not on `main`: comparing `main` with itself checks nothing. Run these commands from the repository root after committing your changes:
+Use [Blood 0.0.29](https://github.com/anomalyco/blood/releases/tag/v0.0.29) on macOS arm64 with Git, Python 3 and the Xcode Command Line Tools. This workspace builds without the Magi checkout or any unpublished dependency. Work on a branch from `origin/main`, not on `main`: comparing `main` with itself checks nothing. Run these commands from the repository root after committing your changes:
 
 ```sh
 export BLOOD_TOOLCHAIN_AUTO=0

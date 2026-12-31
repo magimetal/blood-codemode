@@ -33,7 +33,7 @@ def validate_manifest(text):
     # This is a single demo, not a general Blood manifest parser. Require exactly these
     # declarations, with two separate source objects and the revision only on the Dep.
     expected = f'''Package {{
-        name: "demo" entry: "demo.main" toolchain: "0.0.27"
+        name: "demo" entry: "demo.main" toolchain: "0.0.29"
         caps: [.Clock, .Env, .Process, .Scheduler, .Stdio]
         deps: [Dep {{ name: "codemode", source: .Git {{
             url: "{URL}" rev: "{PLACEHOLDER}" path: "{PACKAGE}"
@@ -48,8 +48,8 @@ def validate_manifest(text):
 
 def validate_lock(text, url, pin):
     regex = {"url": '"https://github.com/anomalyco/blood.git"',
-             "ref": '"refs/tags/v0.0.27"', "path": '"pkg/regex"',
-             "commit": '"635fdfc3b31d20361847ba01d5da6d3fd8193937"'}
+             "ref": '"refs/tags/v0.0.29"', "path": '"pkg/regex"',
+             "commit": '"e81cbcb1b714fe58b5f7105029795fb684385674"'}
     expected = {
         '"codemode"': {"url": f'"{url}"', "path": f'"{PACKAGE}"', "commit": f'"{pin}"',
                        "deps": '["ps"]', "caps": CAPS},
@@ -124,7 +124,7 @@ def main():
             bare = folder / "source.git"
             url = bare.as_uri()
             if "%" in url:
-                raise SystemExit("Blood 0.0.27 needs a TMPDIR without spaces or special characters for local Git")
+                raise SystemExit("Blood 0.0.29 needs a TMPDIR without spaces or special characters for local Git")
             git("clone", "--quiet", "--bare", "--no-local", str(ROOT), str(bare))
             env["BLOOD_PKG_ALLOW_LOCAL"] = "1"
 
@@ -166,8 +166,8 @@ def main():
             lock.unlink()
             blood("pkg", "lock", expected_error="does not match its root Grant source")
 
-            package.write_text(manifest.replace("deps: [", 'deps: [Dep { name: "magi.app" }, ', 1), encoding="utf-8")
-            blood("pkg", "lock", expected_error="magi.app")
+            package.write_text(manifest.replace("deps: [", 'deps: [Dep { name: "codemode_readme_missing_dependency" }, ', 1), encoding="utf-8")
+            blood("pkg", "lock", expected_error="codemode_readme_missing_dependency")
 
             # Remove ps from an otherwise identical Git snapshot. Use a new revision and URL
             # so neither the successful consumer lock nor the fetched sibling can hide its absence.
