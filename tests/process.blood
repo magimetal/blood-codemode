@@ -1,0 +1,26 @@
+namespace demo
+
+// Run against a disposable child that announces readiness and then stalls.
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        std.sys.Process.ignore_sigpipe()
+        let stop = std.tasks.CancelSource.new()
+        defer std.tasks.CancelSource.close(move stop)
+        let cancel = (std.sys.Env.arg(0) ?? "") == "cancel"
+        let options = codemode.Options {
+            program: std.sys.Env.arg(1) ?? ""
+            functions: ["ready"]
+            compute_ms: 1000
+        }
+        let end = codemode.run("return ready()", options, stop.token(), { (name: str, args: str) -> codemode.Reply =>
+            if name != "ready" || args != "[]" { return codemode.Reply.error("invalid readiness frame") }
+            if cancel { stop.cancel() }
+            codemode.Reply.value("null")
+        })
+        if cancel && end is .Cancelled { return 0 }
+        if !cancel && end is .Failed { message, .. } {
+            if message == "the script ran longer than 1000 ms" { return 0 }
+        }
+        1
+    }
+}
