@@ -28,7 +28,9 @@ def cleanup(runner):
     signalled = set()
     try:
         while (remaining := deadline - time.monotonic()) > 0:
-            pids = subprocess.check_output(["/bin/ps", "-x", "-o", "pid="], timeout=remaining).split()
+            # A terminal SIGINT must not interrupt ps while Python defers it.
+            pids = subprocess.check_output(["/bin/ps", "-x", "-o", "pid="],
+                                           timeout=remaining, start_new_session=True).split()
             live = False
             for value in pids:
                 pid = int(value)
@@ -42,9 +44,11 @@ def cleanup(runner):
                         continue
                     signalled.add(pid)
             if not live:
-                return signalled
+                if time.monotonic() < deadline:
+                    return signalled
+                break
             time.sleep(min(0.02, max(0, deadline - time.monotonic())))
-        raise RuntimeError(f"Fixture session {runner.pid} still has processes after cleanup")
+        raise RuntimeError(f"Timed out cleaning up fixture session {runner.pid}")
     finally:
         if signalled:
             print(f"Process fixture cleanup stopped children: {sorted(signalled)}",
@@ -63,9 +67,10 @@ def check_process(demo, runner, mode, child, env):
     process = None
     try:
         # Record signals without blocking them: the runner inherits no changed mask.
-        # Install both handlers before starting the runner and keep them through cleanup.
+        # Respect ignored signals. Keep installed handlers through cleanup.
         for signum in (signal.SIGINT, signal.SIGTERM):
-            handlers[signum] = signal.signal(signum, defer_signal)
+            if signal.getsignal(signum) != signal.SIG_IGN:
+                handlers[signum] = signal.signal(signum, defer_signal)
         process = subprocess.Popen([str(runner), mode, str(child)], cwd=demo, env=env,
                                    stdin=subprocess.DEVNULL, start_new_session=True)
         deadline = time.monotonic() + 10
@@ -90,7 +95,7 @@ def check_process(demo, runner, mode, child, env):
         except (FileNotFoundError, ValueError) as error:
             raise SystemExit("Missing or invalid fixture PID in child.pid") from error
         found = subprocess.run(["/bin/ps", "-p", str(pid), "-o", "pid="],
-                               capture_output=True, text=True, timeout=2)
+                               capture_output=True, text=True, timeout=2, start_new_session=True)
         if found.returncode != 1 or found.stdout.strip() or found.stderr:
             raise SystemExit(f"Could not confirm child {pid} exited: {found}")
         print(f"Child PID {pid} absent before teardown", flush=True)
