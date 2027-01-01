@@ -33,7 +33,7 @@ def validate_manifest(text):
     # This is a single demo, not a general Blood manifest parser. Require exactly these
     # declarations, with two separate source objects and the revision only on the Dep.
     expected = f'''Package {{
-        name: "demo" entry: "demo.main" toolchain: "0.0.29"
+        name: "demo" entry: "demo.main" toolchain: "0.0.30"
         caps: [.Clock, .Env, .Process, .Scheduler, .Stdio]
         deps: [Dep {{ name: "codemode", source: .Git {{
             url: "{URL}" rev: "{PLACEHOLDER}" path: "{PACKAGE}"
@@ -48,8 +48,8 @@ def validate_manifest(text):
 
 def validate_lock(text, url, pin):
     regex = {"url": '"https://github.com/anomalyco/blood.git"',
-             "ref": '"refs/tags/v0.0.29"', "path": '"pkg/regex"',
-             "commit": '"e81cbcb1b714fe58b5f7105029795fb684385674"'}
+             "ref": '"refs/tags/v0.0.30"', "path": '"pkg/regex"',
+             "commit": '"c28f09053cb2fdabfd3bd6ee6aa8222ad3614309"'}
     expected = {
         '"codemode"': {"url": f'"{url}"', "path": f'"{PACKAGE}"', "commit": f'"{pin}"',
                        "deps": '["ps"]', "caps": CAPS},
@@ -92,8 +92,10 @@ def main():
     mode.add_argument("--public", action="store_true", help="fetch HEAD from the canonical HTTPS URL")
     args = parser.parse_args()
 
-    # No ambient Git URL rewrites, credential helpers, Blood overrides or package cache.
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "BLOOD_"))}
+    # Keep the selected compiler, but ignore Git URL rewrites, credential helpers,
+    # other Blood overrides and the caller's package cache.
+    env = {k: v for k, v in os.environ.items()
+           if k == "BLOOD_CC" or not k.startswith(("GIT_", "BLOOD_"))}
     env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT="0",
                GIT_ALLOW_PROTOCOL="https:file" if args.local else "https", BLOOD_TOOLCHAIN_AUTO="0")
 
@@ -124,7 +126,7 @@ def main():
             bare = folder / "source.git"
             url = bare.as_uri()
             if "%" in url:
-                raise SystemExit("Blood 0.0.29 needs a TMPDIR without spaces or special characters for local Git")
+                raise SystemExit("Blood 0.0.30 needs a TMPDIR without spaces or special characters for local Git")
             git("clone", "--quiet", "--bare", "--no-local", str(ROOT), str(bare))
             env["BLOOD_PKG_ALLOW_LOCAL"] = "1"
 

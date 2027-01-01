@@ -4,13 +4,13 @@ Run a JavaScript function body in a child process and answer calls to named Bloo
 
 ## Install
 
-This package supports Blood 0.0.29. For a standalone demo, save this as `package.blood` in an empty directory outside a workspace. Replace `FULL_COMMIT_SHA` with the full commit ID you want to use from this repository. Run `blood pkg lock`. For an existing project, copy the dependency and grant into its configuration. In a workspace, put the grant in `workspace.blood`.
+This package supports Blood 0.0.30. For a standalone demo, save this as `package.blood` in an empty directory outside a workspace. Replace `FULL_COMMIT_SHA` with the full commit ID you want to use from this repository. Run `blood pkg lock`. For an existing project, copy the dependency and grant into its configuration. In a workspace, put the grant in `workspace.blood`.
 
 ```blood
 Package {
     name: "demo"
     entry: "demo.main"
-    toolchain: "0.0.29"
+    toolchain: "0.0.30"
     caps: [.Clock, .Env, .Process, .Scheduler, .Stdio]
     deps: [Dep { name: "codemode", source: .Git {
         url: "https://github.com/magimetal/blood-codemode.git"
