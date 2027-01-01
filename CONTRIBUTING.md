@@ -1,8 +1,10 @@
 # Contributing
 
-Use [Blood 0.0.30](https://github.com/anomalyco/blood/releases/tag/v0.0.30) on macOS arm64 with Git, Python 3 and the Xcode Command Line Tools. This workspace builds without the Magi checkout or any unpublished dependency. Work on a branch from `origin/main`, not on `main`: comparing `main` with itself checks nothing. Run these commands from the repository root after committing your changes:
+Use [Blood 0.0.30](https://github.com/anomalyco/blood/releases/tag/v0.0.30) on macOS arm64 with Git, Python 3 and the Xcode Command Line Tools. This workspace builds without the Magi checkout or any unpublished dependency. Work on a branch from `origin/main`, not on `main`: comparing `main` with itself checks nothing.
 
 On macOS arm64, use Apple Clang 17+ or upstream Clang 18+. On Linux arm64, use Clang 18+ and set `BLOOD_CC` if it is not the default compiler. On Debian 12 arm64, use `clang-19` and `lld-19`. Targets other than non-Windows arm64 retain the Clang 16+ floor.
+
+Run these commands from the repository root after committing your changes:
 
 ```sh
 export BLOOD_TOOLCHAIN_AUTO=0
