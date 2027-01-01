@@ -36,8 +36,9 @@ test "Unicode regex distinguishes Script from Script_Extensions" {
 
 test "regex counted runs preserve boundaries and capture groups" {
     provide { std.sys.Clock.Live } {
-        let got = eval("const s = 'a'.repeat(65); const m = /^(a{64})(a)$/.exec(s); return [/^a{65}$/.test(s), /^a{65}$/.test(s.slice(1)), m[1].length, m[2]]")
-        assert got == Message.Done { value: "[true,false,64,\"a\"]", logs: [] }
+        let got = eval("const s = 'a'.repeat(65); const exact = /^a{65}$/; const m = /^(a{64})(b)$/.exec(s.slice(1) + 'b'); return [exact.test(s), exact.test(s.slice(1)), exact.test(s + 'a'), exact.test('b' + s.slice(1)), m[1], m[2]]")
+        let run = "a".repeat(64)
+        assert got == Message.Done { value: "[true,false,false,false,\"$run\",\"b\"]", logs: [] }
     }
 }
 
