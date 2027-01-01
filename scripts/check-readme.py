@@ -67,7 +67,7 @@ def validate_lock(text, url, pin):
         if len(fields) != len(entries) or fields.get("name") in actual:
             break
         name = fields.pop("name", "")
-        if name == '"codemode"' and fields.get("version") != '"0.1.0"':
+        if name == '"codemode"' and fields.get("version") != '"0.1.1"':
             break
         actual[name] = {key: value for key, value in fields.items() if key not in {"version", "hash"}}
     else:
