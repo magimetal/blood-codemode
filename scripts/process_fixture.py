@@ -74,6 +74,7 @@ def check_process(demo, runner, mode, child, env):
         process = subprocess.Popen([str(runner), mode, str(child)], cwd=demo, env=env,
                                    stdin=subprocess.DEVNULL, start_new_session=True)
         deadline = time.monotonic() + 10
+        status = None
         while pending is None:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
@@ -83,7 +84,7 @@ def check_process(demo, runner, mode, child, env):
                 break
             except subprocess.TimeoutExpired:
                 pass
-        if pending is not None:
+        if pending is not None and status in (None, 0):
             return
         print(f"Process fixture ({mode}): exit={status}", flush=True)
         if status != 0:
